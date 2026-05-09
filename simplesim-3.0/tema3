@@ -1,0 +1,81 @@
+#!/bin/bash
+
+# Definim benchmark-urile si valorile pentru history
+BENCHMARKS=("applu" "mgrid" "compress" "cc1" "ijpeg")
+HISTORY_VALUES=(1 2 4 8 16 32)
+
+# Setari
+LIMIT=20000000  # Numarul de instructiuni din cerinta (poti modifica daca e nevoie)
+FILES_DIR="../filess"
+SIMS_DIR="../sims"
+OUT_DIR="rezultate_simulare"
+
+
+echo "=========================================="
+echo "      INCEPEM RULAREA SIMULARILOR         "
+echo "=========================================="
+
+for NAME in "${BENCHMARKS[@]}"; do
+    echo "--- Incepem testele pentru benchmark-ul: $NAME ---"
+
+    # Setari specifice de input
+    case $NAME in
+        "ijpeg")
+            FLAGS="-compression.quality 90 -compression.optimize_coding 0 -compression.smoothing_factor 90 -difference.image 1 -difference.x_stride 10 -difference.y_stride 10 -verbose 1 -GO.findoptcomp"
+            INPUT_CMD="${SIMS_DIR}/vigo.ppm $FLAGS"
+            ;;
+        "cc1")
+            INPUT_CMD="${SIMS_DIR}/amptjp.i"
+            ;;
+        *)
+            INPUT_CMD="< ${SIMS_DIR}/${NAME}.in"
+            ;;
+    esac
+
+    # Rularea simulatorului sim-spred variind history
+    for H in "${HISTORY_VALUES[@]}"; do
+        SIM_OUT="${OUT_DIR}/${NAME}_h${H}_simout.res"
+        PROG_OUT="${OUT_DIR}/${NAME}_h${H}_progout.res"
+        
+        echo "  -> Execut sim-spred cu history = $H..."
+        
+        # Rulam comanda folosind eval pentru a interpreta corect redirectarile (<)
+        eval "./sim-spred -redir:sim $SIM_OUT -redir:prog $PROG_OUT -max:inst $LIMIT -history $H -pred 0 -memaddr 0 ${FILES_DIR}/${NAME}.ss $INPUT_CMD > /dev/null 2>&1"
+    done
+    echo "Gata $NAME!"
+done
+
+echo ""
+echo "=========================================="
+echo " SIMULARI TERMINATE! EXTRAGEM DATELE...   "
+echo "=========================================="
+
+# Fisierul unde vom salva tabelul final
+CSV_FILE="${OUT_DIR}/tabel_centralizator.csv"
+echo "Benchmark,History,Total_Loads,Localitate,Procentaj(%)" > "$CSV_FILE"
+
+for NAME in "${BENCHMARKS[@]}"; do
+    for H in "${HISTORY_VALUES[@]}"; do
+        SIM_OUT="${OUT_DIR}/${NAME}_h${H}_simout.res"
+        
+        if [ -f "$SIM_OUT" ]; then
+            # Extragem valorile din fisierul de rezultate
+            LOADS=$(grep "sim_num_loads" "$SIM_OUT" | awk '{print $1}')
+            LOCALITATE=$(grep "loadValueLocality" "$SIM_OUT" | awk '{print $1}')
+            
+            if [ ! -z "$LOADS" ] && [ ! -z "$LOCALITATE" ] && [ "$LOADS" -ne 0 ]; then
+                # Calculam procentajul
+                PROCENTAJ=$(awk "BEGIN {printf \"%.2f\", ($LOCALITATE/$LOADS)*100}")
+                
+                # Afisam pe ecran si salvam in fisier
+                echo "$NAME (History $H): Loads=$LOADS | Localitate=$LOCALITATE -> $PROCENTAJ%"
+                echo "$NAME,$H,$LOADS,$LOCALITATE,$PROCENTAJ%" >> "$CSV_FILE"
+            fi
+        else
+            echo "Eroare: Nu am gasit fisierul $SIM_OUT"
+        fi
+    done
+    echo "------------------------------------------"
+done
+
+echo "GATA! Tabelul a fost salvat in: $CSV_FILE"

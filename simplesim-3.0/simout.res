@@ -1,0 +1,65 @@
+sim-regpred: SimpleScalar/PISA Tool Set version 3.0 of November, 2000.
+Copyright (c) 1994-2000 by Todd M. Austin.  All Rights Reserved.
+This version of SimpleScalar is licensed for academic non-commercial use only.
+
+sim: command line: ./sim-regpred -redir:sim simout.res -redir:prog progout.res -contextual 2 -pred 3 -reg 31 -pattern 4 -history 256 -max:inst 10000000 ../filess/applu.ss 
+
+sim: simulation started @ Tue Apr 28 10:18:26 2026, options follow:
+
+sim-bpred: This simulator implements a branch predictor analyzer.
+
+# -config                     # load configuration from a file
+# -dumpconfig                 # dump configuration to a file
+# -h                    false # print help message    
+# -v                    false # verbose operation     
+# -d                    false # enable debug message  
+# -i                    false # start in Dlite debugger
+-seed                       1 # random number generator seed (0 for timer seed)
+# -q                    false # initialize and terminate immediately
+# -chkpt               <null> # restore EIO trace execution from <fname>
+# -redir:sim       simout.res # redirect simulator output to file (non-interactive only)
+# -redir:prog     progout.res # redirect simulated program output to file
+-nice                       0 # simulator scheduling priority
+-max:inst            10000000 # maximum number of inst's to execute
+-memaddr                    0 # address type {0-instr. address| 1-memory address}
+-pred                       3 # what to do {0-not distinct locality| 1-prediction| 2-distinct locality| 3-register prediction}
+-assoc                      1 # table type {0-dirrect mapped| 1-associative}
+-history                  256 # maximum number of values memorized for an address
+-lvpt                       4 # dimension of LVPT     
+-contextual                 2 # predictor type {0-stride| 1-contextual| 2- histeresis  hybrid| 3- neural hybrid}
+-pattern                    4 # size of pattern       
+-reg                       31 # which register? If it's 0, all registers are used
+-k                          3 # Neural History Behaviour 
+-trainingType               0 # Training type         
+-train                      0 # Training              
+-iterations             10000 # Iterations            
+-threshold                  0 # Threshold             
+-automat                    0 # Automat               
+-biti1                      0 # Biti1                 
+-neural                     0 # Neural                
+
+sim: ** starting functional simulation w/ predictors **
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+
+sim: ** simulation statistics **
+sim_num_insn               10000000 # total number of instructions executed
+sim_num_refs                1510738 # total number of loads and stores executed
+sim_elapsed_time                  1 # total simulation time in seconds
+sim_inst_rate          10000000.0000 # simulation speed (in insts/sec)
+sim_num_branches             169853 # total number of branches executed
+sim_IPB                     58.8744 # instruction per branch
+sim_num_loads                  8758 # total number of loads executed
+loadValueLocality                 0 # total number of before seen load values
+valuePrediction                8050 # total number of correctly predicted values
+neuralValuePrediction             0 # total number of correctly predicted register's values using neural network
+NeuralTotalPrediction             0 # total number of predicted register's values using neural network
+classifiedPred                 8169 # number of loads classified as predictable
+classifiedUnpred                588 # number of loads classified as unpredictable
+predictable                    8050 # correctly classified predictable loads
+unpredictable                   433 # correctly classified unpredictable loads
+

@@ -1,0 +1,30 @@
+#!/bin/bash
+
+BENCHMARKS=("applu" "mgrid" "compress" "cc1" "ijpeg")
+
+echo -e "Benchmark\tIPC (OutOrder)\tBPred Accuracy\tL1 D-Cache Miss Rate"
+echo -e "----------------------------------------------------------------------"
+
+for NAME in "${BENCHMARKS[@]}"; do
+    # 1. Extragere IPC din sim-outorder
+    # Căutăm linia cu 'sim_IPC' în fișierul corespunzător
+    IPC=$(grep "sim_IPC" ${NAME}_outorder.res | awk '{print $2}')
+
+    # 2. Extragere Branch Prediction Accuracy (din sim-bpred)
+    # Calculăm rata de succes: 1 - bpred_addr_rate (sau bpred_dir_rate)
+    BPRED=$(grep "bpred_bimod.lookups" ${NAME}_bpred.res | awk '{print $2}')
+    B_MISS=$(grep "bpred_bimod.misses" ${NAME}_bpred.res | awk '{print $2}')
+    
+    # Calcul simplu de acuratețe dacă avem datele
+    if [ ! -z "$BPRED" ] && [ "$BPRED" -ne 0 ]; then
+        ACC=$(echo "scale=4; (1 - ($B_MISS / $BPRED)) * 100" | bc)
+    else
+        ACC="N/A"
+    fi
+
+    # 3. Extragere Cache Miss Rate (L1 Data Cache din sim-cache)
+    DL1_MISS=$(grep "dl1.miss_rate" ${NAME}_cache.res | awk '{print $2}')
+
+    # Afișare rând tabel
+    echo -e "$NAME\t\t$IPC\t\t${ACC}%\t\t$DL1_MISS"
+done

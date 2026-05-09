@@ -1,0 +1,37 @@
+#!/bin/bash
+
+BENCHMARKS=("applu" "mgrid" "compress" "cc1" "ijpeg")
+HISTORY_VALUES=(1 2 4 8 16 32)
+OUT_DIR="rezultate_simulare_2"
+CSV_FILE="${OUT_DIR}/tabel_centralizator.csv"
+
+echo "=========================================="
+echo " EXTRAGEM DATELE DIN FISIERELE EXISTENTE  "
+echo "=========================================="
+
+echo "Benchmark,History,Total_Loads,Localitate,Procentaj(%)" > "$CSV_FILE"
+
+for NAME in "${BENCHMARKS[@]}"; do
+    for H in "${HISTORY_VALUES[@]}"; do
+        SIM_OUT="${OUT_DIR}/${NAME}_h${H}_simout.res"
+        
+        if [ -f "$SIM_OUT" ]; then
+            # Am inlocuit $1 cu $2 pentru a lua numerele, nu textul
+            LOADS=$(awk '$1 == "sim_num_loads" {print $2}' "$SIM_OUT")
+            LOCALITATE=$(awk '$1 == "loadValueLocality" {print $2}' "$SIM_OUT")
+            
+            if [ ! -z "$LOADS" ] && [ ! -z "$LOCALITATE" ] && [ "$LOADS" -ne 0 ]; then
+                # Calculam procentajul
+                PROCENTAJ=$(awk "BEGIN {printf \"%.2f\", ($LOCALITATE/$LOADS)*100}")
+                
+                echo "$NAME (History $H): Loads=$LOADS | Localitate=$LOCALITATE -> $PROCENTAJ%"
+                echo "$NAME,$H,$LOADS,$LOCALITATE,$PROCENTAJ%" >> "$CSV_FILE"
+            fi
+        else
+            echo "Eroare: Nu am gasit fisierul $SIM_OUT (Probabil simularea a dat eroare pe fundal)"
+        fi
+    done
+    echo "------------------------------------------"
+done
+
+echo "GATA! Tabelul a fost salvat in: $CSV_FILE"

@@ -1,0 +1,6 @@
+Benchmark,Total_Scrieri,Predicții_Corecte,Localitate(%)
+applu,95644,8642,9,04
+mgrid,2122,218,10,27
+compress,695833,29881,4,29
+cc1,2723,626,22,99
+ijpeg,1559,1037,66,52

@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# Lista tuturor benchmark-urilor
+BENCHMARKS=("applu" "mgrid" "compress" "cc1" "ijpeg")
+
+LIMIT=25000000
+FILES_DIR="../filess"
+SIMS_DIR="../sims"
+
+for NAME in "${BENCHMARKS[@]}"; do
+    PREFIX="${NAME}"
+    BENCHMARK="${FILES_DIR}/${NAME}.ss"
+    
+    echo "-------------------------------------------------------"
+    echo "Incepem simularea pentru $NAME..."
+
+    # Configurare specifica pentru fiecare benchmark
+    case $NAME in
+        "ijpeg")
+            FLAGS="-compression.quality 90 -compression.optimize_coding 0 -compression.smoothing_factor 90 -difference.image 1 -difference.x_stride 10 -difference.y_stride 10 -verbose 1 -GO.findoptcomp"
+            INPUT_CMD="${SIMS_DIR}/vigo.ppm $FLAGS"
+            ;;
+        "cc1")
+            # cc1 primeste de obicei fisierul .i direct ca argument
+            INPUT_CMD="${SIMS_DIR}/amptjp.i"
+            ;;
+        *)
+            # Pentru applu, mgrid, compress folosim redirectare <
+            INPUT_CMD="< ${SIMS_DIR}/${NAME}.in"
+            ;;
+    esac
+
+    # Executia simulatoarelor
+    # Nota: Folosim 'eval' pentru a interpreta corect redirectarea din variabila INPUT_CMD
+    echo "1/4 Rulam sim-bpred..."
+    eval "./sim-bpred -redir:sim ${PREFIX}_bpred.res -max:inst $LIMIT $BENCHMARK $INPUT_CMD > /dev/null"
+
+    echo "2/4 Rulam sim-cache..."
+    eval "./sim-cache -redir:sim ${PREFIX}_cache.res -max:inst $LIMIT $BENCHMARK $INPUT_CMD > /dev/null"
+
+    echo "3/4 Rulam sim-cheetah..."
+    eval "./sim-cheetah -redir:sim ${PREFIX}_cheetah.res -max:inst $LIMIT $BENCHMARK $INPUT_CMD > /dev/null"
+
+    echo "4/4 Rulam sim-outorder..."
+    eval "./sim-outorder -redir:sim ${PREFIX}_outorder.res -max:inst $LIMIT $BENCHMARK $INPUT_CMD > /dev/null"
+
+    echo "Gata cu $NAME!"
+done
+
+echo "-------------------------------------------------------"
+echo "Toate simularile au fost finalizate!"

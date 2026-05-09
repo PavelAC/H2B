@@ -1,0 +1,138 @@
+sim-cache: SimpleScalar/PISA Tool Set version 3.0 of November, 2000.
+Copyright (c) 1994-2000 by Todd M. Austin.  All Rights Reserved.
+This version of SimpleScalar is licensed for academic non-commercial use only.
+
+sim: command line: ./sim-cache -redir:sim cc1_simout.res -redir:prog cc1_progout.res -max:inst 5000000 -cache:il1 il1:16:64:1:l ../filess/cc1.ss 
+
+sim: simulation started @ Tue Mar 17 08:44:31 2026, options follow:
+
+sim-cache: This simulator implements a functional cache simulator.  Cache
+statistics are generated for a user-selected cache and TLB configuration,
+which may include up to two levels of instruction and data cache (with any
+levels unified), and one level of instruction and data TLBs.  No timing
+information is generated.
+
+# -config                     # load configuration from a file
+# -dumpconfig                 # dump configuration to a file
+# -h                    false # print help message    
+# -v                    false # verbose operation     
+# -d                    false # enable debug message  
+# -i                    false # start in Dlite debugger
+-seed                       1 # random number generator seed (0 for timer seed)
+# -q                    false # initialize and terminate immediately
+# -chkpt               <null> # restore EIO trace execution from <fname>
+# -redir:sim     cc1_simout.res # redirect simulator output to file (non-interactive only)
+# -redir:prog    cc1_progout.res # redirect simulated program output to file
+-nice                       0 # simulator scheduling priority
+-max:inst             5000000 # maximum number of inst's to execute
+-cache:dl1       dl1:256:32:1:l # l1 data cache config, i.e., {<config>|none}
+-cache:dl2       ul2:1024:64:4:l # l2 data cache config, i.e., {<config>|none}
+-cache:il1       il1:16:64:1:l # l1 inst cache config, i.e., {<config>|dl1|dl2|none}
+-cache:il2                dl2 # l2 instruction cache config, i.e., {<config>|dl2|none}
+-tlb:itlb        itlb:16:4096:4:l # instruction TLB config, i.e., {<config>|none}
+-tlb:dtlb        dtlb:32:4096:4:l # data TLB config, i.e., {<config>|none}
+-flush                  false # flush caches on system calls
+-cache:icompress        false # convert 64-bit inst addresses to 32-bit inst equivalents
+# -pcstat              <null> # profile stat(s) against text addr's (mult uses ok)
+
+  The cache config parameter <config> has the following format:
+
+    <name>:<nsets>:<bsize>:<assoc>:<repl>
+
+    <name>   - name of the cache being defined
+    <nsets>  - number of sets in the cache
+    <bsize>  - block size of the cache
+    <assoc>  - associativity of the cache
+    <repl>   - block replacement strategy, 'l'-LRU, 'f'-FIFO, 'r'-random
+
+    Examples:   -cache:dl1 dl1:4096:32:1:l
+                -dtlb dtlb:128:4096:32:r
+
+  Cache levels can be unified by pointing a level of the instruction cache
+  hierarchy at the data cache hiearchy using the "dl1" and "dl2" cache
+  configuration arguments.  Most sensible combinations are supported, e.g.,
+
+    A unified l2 cache (il2 is pointed at dl2):
+      -cache:il1 il1:128:64:1:l -cache:il2 dl2
+      -cache:dl1 dl1:256:32:1:l -cache:dl2 ul2:1024:64:2:l
+
+    Or, a fully unified cache hierarchy (il1 pointed at dl1):
+      -cache:il1 dl1
+      -cache:dl1 ul1:256:32:1:l -cache:dl2 ul2:1024:64:2:l
+
+
+
+sim: ** starting functional simulation w/ caches **
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+
+sim: ** simulation statistics **
+sim_num_insn                5000000 # total number of instructions executed
+sim_num_refs                1869453 # total number of loads and stores executed
+sim_elapsed_time                  1 # total simulation time in seconds
+sim_inst_rate          5000000.0000 # simulation speed (in insts/sec)
+il1.accesses                5000000 # total number of accesses
+il1.hits                    4257841 # total number of hits
+il1.misses                   742159 # total number of misses
+il1.replacements             742143 # total number of replacements
+il1.writebacks                    0 # total number of writebacks
+il1.invalidations                 0 # total number of invalidations
+il1.miss_rate                0.1484 # miss rate (i.e., misses/ref)
+il1.repl_rate                0.1484 # replacement rate (i.e., repls/ref)
+il1.wb_rate                  0.0000 # writeback rate (i.e., wrbks/ref)
+il1.inv_rate                 0.0000 # invalidation rate (i.e., invs/ref)
+dl1.accesses                1901633 # total number of accesses
+dl1.hits                    1773061 # total number of hits
+dl1.misses                   128572 # total number of misses
+dl1.replacements             128316 # total number of replacements
+dl1.writebacks                35097 # total number of writebacks
+dl1.invalidations                 0 # total number of invalidations
+dl1.miss_rate                0.0676 # miss rate (i.e., misses/ref)
+dl1.repl_rate                0.0675 # replacement rate (i.e., repls/ref)
+dl1.wb_rate                  0.0185 # writeback rate (i.e., wrbks/ref)
+dl1.inv_rate                 0.0000 # invalidation rate (i.e., invs/ref)
+ul2.accesses                 905828 # total number of accesses
+ul2.hits                     895498 # total number of hits
+ul2.misses                    10330 # total number of misses
+ul2.replacements               6234 # total number of replacements
+ul2.writebacks                 3066 # total number of writebacks
+ul2.invalidations                 0 # total number of invalidations
+ul2.miss_rate                0.0114 # miss rate (i.e., misses/ref)
+ul2.repl_rate                0.0069 # replacement rate (i.e., repls/ref)
+ul2.wb_rate                  0.0034 # writeback rate (i.e., wrbks/ref)
+ul2.inv_rate                 0.0000 # invalidation rate (i.e., invs/ref)
+itlb.accesses               5000000 # total number of accesses
+itlb.hits                   4997918 # total number of hits
+itlb.misses                    2082 # total number of misses
+itlb.replacements              2018 # total number of replacements
+itlb.writebacks                   0 # total number of writebacks
+itlb.invalidations                0 # total number of invalidations
+itlb.miss_rate               0.0004 # miss rate (i.e., misses/ref)
+itlb.repl_rate               0.0004 # replacement rate (i.e., repls/ref)
+itlb.wb_rate                 0.0000 # writeback rate (i.e., wrbks/ref)
+itlb.inv_rate                0.0000 # invalidation rate (i.e., invs/ref)
+dtlb.accesses               1901633 # total number of accesses
+dtlb.hits                   1901504 # total number of hits
+dtlb.misses                     129 # total number of misses
+dtlb.replacements                10 # total number of replacements
+dtlb.writebacks                   6 # total number of writebacks
+dtlb.invalidations                0 # total number of invalidations
+dtlb.miss_rate               0.0001 # miss rate (i.e., misses/ref)
+dtlb.repl_rate               0.0000 # replacement rate (i.e., repls/ref)
+dtlb.wb_rate                 0.0000 # writeback rate (i.e., wrbks/ref)
+dtlb.inv_rate                0.0000 # invalidation rate (i.e., invs/ref)
+ld_text_base             0x00400000 # program text (code) segment base
+ld_text_size                2166768 # program text (code) size in bytes
+ld_data_base             0x10000000 # program initialized data segment base
+ld_data_size                 264644 # program init'ed `.data' and uninit'ed `.bss' size in bytes
+ld_stack_base            0x7fffc000 # program stack segment base (highest address in stack)
+ld_stack_size                 16384 # program initial stack size
+ld_prog_entry            0x00400140 # program entry point (initial PC)
+ld_environ_base          0x7fff8000 # program environment base address address
+ld_target_big_endian              0 # target executable endian-ness, non-zero if big endian
+mem.page_count                  680 # total number of pages allocated
+mem.page_mem                  2720k # total size of memory pages allocated
+mem.ptab_misses                 687 # total first level page table misses
+mem.ptab_accesses          37197903 # total page table accesses
+mem.ptab_miss_rate           0.0000 # first level page table miss rate
+

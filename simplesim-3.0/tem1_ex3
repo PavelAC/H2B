@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# Configurează aici benchmark-ul curent (ex: applu, mgrid, etc.)
+NAME="applu"
+BENCHMARK="../filess/${NAME}.ss"
+INPUT="../sims/${NAME}.in"
+LIMIT=5000000  # Limita de 5M conform cerintei noi
+
+echo "Incepem Exercitiul 3 pentru $NAME"
+
+# --- Partea 1: Variem predictorul pe 2 niveluri (2lev) ---
+echo "Rulam configuratii 2-level..."
+
+# GAg: 1 256 8 0
+./sim-bpred -redir:sim ${NAME}_ex3_GAg.res -max:inst $LIMIT -bpred 2lev -bpred:2lev 1 256 8 0 $BENCHMARK < $INPUT > /dev/null
+
+# GAp: 1 1024 8 0
+./sim-bpred -redir:sim ${NAME}_ex3_GAp.res -max:inst $LIMIT -bpred 2lev -bpred:2lev 1 1024 8 0 $BENCHMARK < $INPUT > /dev/null
+
+# PAg (1): 2 256 8 0
+./sim-bpred -redir:sim ${NAME}_ex3_PAg_1.res -max:inst $LIMIT -bpred 2lev -bpred:2lev 2 256 8 0 $BENCHMARK < $INPUT > /dev/null
+
+# PAg (2): 4 256 8 0
+./sim-bpred -redir:sim ${NAME}_ex3_PAg_2.res -max:inst $LIMIT -bpred 2lev -bpred:2lev 4 256 8 0 $BENCHMARK < $INPUT > /dev/null
+
+# PAp: 1 512 8 0
+./sim-bpred -redir:sim ${NAME}_ex3_PAp.res -max:inst $LIMIT -bpred 2lev -bpred:2lev 1 512 8 0 $BENCHMARK < $INPUT > /dev/null
+
+# --- Partea 2: Variem memoria BTB ---
+echo "Rulam configuratii BTB..."
+
+# BTB 512 4
+./sim-bpred -redir:sim ${NAME}_ex3_btb_512.res -max:inst $LIMIT -bpred:btb 512 4 $BENCHMARK < $INPUT > /dev/null
+
+# BTB 1024 4
+./sim-bpred -redir:sim ${NAME}_ex3_btb_1024.res -max:inst $LIMIT -bpred:btb 1024 4 $BENCHMARK < $INPUT > /dev/null
+
+# BTB 2048 4
+./sim-bpred -redir:sim ${NAME}_ex3_btb_2048.res -max:inst $LIMIT -bpred:btb 2048 4 $BENCHMARK < $INPUT > /dev/null
+
+echo "Gata cu $NAME!"

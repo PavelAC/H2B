@@ -1,0 +1,3 @@
+Benchmark,Predictable(%),Unpredictable(%)
+applu,92.77%,92.82%
+compress,86.77%,93.96%

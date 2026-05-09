@@ -1,0 +1,65 @@
+sim-regpred: SimpleScalar/PISA Tool Set version 3.0 of November, 2000.
+Copyright (c) 1994-2000 by Todd M. Austin.  All Rights Reserved.
+This version of SimpleScalar is licensed for academic non-commercial use only.
+
+sim: command line: ./sim-regpred -redir:sim rezultate_ex1/mgrid_simout.res -redir:prog rezultate_ex1/mgrid_progout.res -max:inst 10000000 -pred 3 -reg 99 -contextual 0 -history 1 ../filess/mgrid.ss 
+
+sim: simulation started @ Tue Apr 28 10:35:50 2026, options follow:
+
+sim-bpred: This simulator implements a branch predictor analyzer.
+
+# -config                     # load configuration from a file
+# -dumpconfig                 # dump configuration to a file
+# -h                    false # print help message    
+# -v                    false # verbose operation     
+# -d                    false # enable debug message  
+# -i                    false # start in Dlite debugger
+-seed                       1 # random number generator seed (0 for timer seed)
+# -q                    false # initialize and terminate immediately
+# -chkpt               <null> # restore EIO trace execution from <fname>
+# -redir:sim     rezultate_ex1/mgrid_simout.res # redirect simulator output to file (non-interactive only)
+# -redir:prog    rezultate_ex1/mgrid_progout.res # redirect simulated program output to file
+-nice                       0 # simulator scheduling priority
+-max:inst            10000000 # maximum number of inst's to execute
+-memaddr                    0 # address type {0-instr. address| 1-memory address}
+-pred                       3 # what to do {0-not distinct locality| 1-prediction| 2-distinct locality| 3-register prediction}
+-assoc                      1 # table type {0-dirrect mapped| 1-associative}
+-history                    1 # maximum number of values memorized for an address
+-lvpt                       4 # dimension of LVPT     
+-contextual                 0 # predictor type {0-stride| 1-contextual| 2- histeresis  hybrid| 3- neural hybrid}
+-pattern                    3 # size of pattern       
+-reg                       99 # which register? If it's 0, all registers are used
+-k                          3 # Neural History Behaviour 
+-trainingType               0 # Training type         
+-train                      0 # Training              
+-iterations             10000 # Iterations            
+-threshold                  0 # Threshold             
+-automat                    0 # Automat               
+-biti1                      0 # Biti1                 
+-neural                     0 # Neural                
+
+sim: ** starting functional simulation w/ predictors **
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+warning: syscall: sigvec ignored
+
+sim: ** simulation statistics **
+sim_num_insn               10000000 # total number of instructions executed
+sim_num_refs                1431273 # total number of loads and stores executed
+sim_elapsed_time                  1 # total simulation time in seconds
+sim_inst_rate          10000000.0000 # simulation speed (in insts/sec)
+sim_num_branches            1437134 # total number of branches executed
+sim_IPB                      6.9583 # instruction per branch
+sim_num_loads                  2122 # total number of loads executed
+loadValueLocality                 0 # total number of before seen load values
+valuePrediction                 218 # total number of correctly predicted values
+neuralValuePrediction             0 # total number of correctly predicted register's values using neural network
+NeuralTotalPrediction             0 # total number of predicted register's values using neural network
+classifiedPred                  319 # number of loads classified as predictable
+classifiedUnpred               1793 # number of loads classified as unpredictable
+predictable                     218 # correctly classified predictable loads
+unpredictable                  1557 # correctly classified unpredictable loads
+

@@ -1,0 +1,6 @@
+Benchmark,Total_Scrieri,Predicții_Corecte,Acuratețe_Hibrid(%)
+applu,95644,31535,32,97
+mgrid,2122,810,38,17
+compress,695833,272495,39,16
+cc1,2723,1858,68,23
+ijpeg,1559,1038,66,58

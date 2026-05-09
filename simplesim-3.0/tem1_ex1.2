@@ -1,0 +1,37 @@
+#!/bin/bash
+
+# Lista benchmark-urilor tale
+BENCHMARKS=("applu" "mgrid" "compress" "cc1" "ijpeg")
+SIMULATORS=("fast" "bpred" "cache" "cheetah" "outorder")
+
+LIMIT=25000000
+FILES_DIR="../filess"
+SIMS_DIR="../sims"
+
+for NAME in "${BENCHMARKS[@]}"; do
+    echo "--- Incepem testele pentru: $NAME ---"
+
+    # Setari specifice de input
+    case $NAME in
+        "ijpeg")
+            FLAGS="-compression.quality 90 -compression.optimize_coding 0 -compression.smoothing_factor 90 -difference.image 1 -difference.x_stride 10 -difference.y_stride 10 -verbose 1 -GO.findoptcomp"
+            INPUT_CMD="${SIMS_DIR}/vigo.ppm $FLAGS"
+            ;;
+        "cc1")
+            INPUT_CMD="${SIMS_DIR}/amptjp.i"
+            ;;
+        *)
+            INPUT_CMD="< ${SIMS_DIR}/${NAME}.in"
+            ;;
+    esac
+
+    # Rularea celor 5 simulatoare
+    for SIM in "${SIMULATORS[@]}"; do
+        SIM_OUT="${NAME}_${SIM}_simout.res"
+        PROG_OUT="${NAME}_${SIM}_progout.res"
+        
+        echo "Execut sim-$SIM..."
+        eval "./sim-$SIM -redir:sim $SIM_OUT -redir:prog $PROG_OUT -max:inst $LIMIT ${FILES_DIR}/${NAME}.ss $INPUT_CMD > /dev/null 2>&1"
+    done
+    echo "Gata $NAME!"
+done
